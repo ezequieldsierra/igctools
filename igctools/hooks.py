@@ -37,7 +37,6 @@ override_doctype_class = {  # nosemgrep: override-doctype-class
 	"Supplier Quotation": "igctools.accounts.controllers.CurrencySupplierQuotation",
 	"Purchase Order": "igctools.accounts.controllers.CurrencyPurchaseOrder",
 	"Purchase Receipt": "igctools.accounts.controllers.CurrencyPurchaseReceipt",
-	"Purchase Invoice": "igctools.accounts.controllers.CurrencyPurchaseInvoice",
 	"GL Entry": "igctools.accounts.controllers.CurrencyGLEntry",
 }
 

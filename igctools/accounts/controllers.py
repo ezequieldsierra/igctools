@@ -1,6 +1,5 @@
 import frappe
 from erpnext.accounts.doctype.gl_entry.gl_entry import GLEntry
-from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
 from erpnext.accounts.party import (
 	get_party_advance_account,
 	validate_party_account_rows,
@@ -19,7 +18,6 @@ from frappe.utils import cint
 from igctools.accounts.supplier_currency import (
 	ENABLED,
 	TABLE,
-	apply_invoice_account,
 	check_account,
 	configured_accounts,
 	transaction_account,
@@ -42,12 +40,6 @@ class CurrencyPurchaseReceipt(SupplierCurrencyMixin, PurchaseReceipt):
 
 class CurrencySupplierQuotation(SupplierCurrencyMixin, SupplierQuotation):
 	pass
-
-
-class CurrencyPurchaseInvoice(SupplierCurrencyMixin, PurchaseInvoice):
-	def set_missing_values(self, for_validate=False):
-		apply_invoice_account(self)
-		return super().set_missing_values(for_validate)
 
 
 class CurrencyGLEntry(GLEntry):

@@ -106,7 +106,6 @@ def test_unknown_source_omits_all_three_overrides_and_preserves_other_hooks():
 		"Supplier Quotation": "igctools.accounts.controllers.CurrencySupplierQuotation",
 		"Purchase Order": "igctools.accounts.controllers.CurrencyPurchaseOrder",
 		"Purchase Receipt": "igctools.accounts.controllers.CurrencyPurchaseReceipt",
-		"Purchase Invoice": "igctools.accounts.controllers.CurrencyPurchaseInvoice",
 		"GL Entry": "igctools.accounts.controllers.CurrencyGLEntry",
 	}
 	assert hooks["override_whitelisted_methods"] == {}
