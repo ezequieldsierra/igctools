@@ -8,12 +8,22 @@ app_email = "esierra@gmail.com"
 app_license = "mit"
 
 doc_events = {
+	"Supplier": {"before_validate": "igctools.accounts.supplier_currency.validate_settings"},
+	"Purchase Invoice": {
+		"after_mapping": "igctools.accounts.supplier_currency.apply_invoice_account",
+		"before_validate": "igctools.accounts.supplier_currency.apply_invoice_account",
+	},
 	"PrintCard": {
 		"before_save": "igctools.api.printcard_svg.before_save_printcard_set_svg",
 	},
 	"Project": {
 		"before_save": "igctools.api.printcard_svg.auto_svg_from_printcard",
 	},
+}
+
+doctype_js = {
+	"Supplier": "public/js/supplier_currency.js",
+	"Purchase Invoice": "public/js/purchase_invoice_currency.js",
 }
 
 app_include_js = [
@@ -23,6 +33,12 @@ app_include_js = [
 # Frappe 15 has no extend_doctype_class; the existing Job Card subclass requires this hook.
 override_doctype_class = {  # nosemgrep: override-doctype-class
 	"Job Card": "igctools.overrides.job_card.JobCard",
+	"Supplier": "igctools.accounts.controllers.CurrencySupplier",
+	"Supplier Quotation": "igctools.accounts.controllers.CurrencySupplierQuotation",
+	"Purchase Order": "igctools.accounts.controllers.CurrencyPurchaseOrder",
+	"Purchase Receipt": "igctools.accounts.controllers.CurrencyPurchaseReceipt",
+	"Purchase Invoice": "igctools.accounts.controllers.CurrencyPurchaseInvoice",
+	"GL Entry": "igctools.accounts.controllers.CurrencyGLEntry",
 }
 
 # Register the entire PrintCard runtime together, only for audited source files.
@@ -40,7 +56,11 @@ if _printcard_controller:
 	has_permission["PrintCard"] = "igctools.printcard.portal_access.has_permission"
 
 before_migrate = ["igctools.printcard.migration.assert_source_compatibility"]
-after_migrate = ["igctools.printcard.migration.verify_activation"]
+after_migrate = [
+	"igctools.printcard.migration.verify_activation",
+	"igctools.accounts.supplier_currency.install_fields",
+]
+after_install = "igctools.accounts.supplier_currency.install_fields"
 
 # ------------------
 # Apps
