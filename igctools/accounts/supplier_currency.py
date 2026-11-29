@@ -1,5 +1,7 @@
 """Supplier-specific payable ledgers. The Supplier's standard account remains its default."""
 
+from types import MethodType
+
 import frappe
 from frappe import _
 from frappe.utils import cint
@@ -111,6 +113,24 @@ def apply_invoice_account(doc, method=None, *args):
 				_("User don't have permissions to select/read this account."), frappe.PermissionError
 			)
 		doc.credit_to, doc.party_account_currency = payable
+		if method == "before_validate":
+			from erpnext.controllers.accounts_controller import AccountsController
+
+			# Frappe v15 selects a single invoice controller. Fiscal apps may own
+			# that controller while inheriting ERPNext's single-ledger check.
+			# Bind only on this invoice, leaving the fiscal controller and its hooks in place.
+			if getattr(doc.validate_currency, "__func__", None) is AccountsController.validate_currency:
+				doc.validate_currency = MethodType(validate_invoice_currency, doc)
+
+
+def validate_invoice_currency(doc):
+	payable = transaction_account(doc)
+	if not payable:
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		return AccountsController.validate_currency(doc)
+	if (doc.credit_to, doc.party_account_currency) != payable:
+		frappe.throw(_("La factura debe usar la cuenta por pagar {0} en {1}.").format(*payable))
 
 
 @frappe.whitelist()
