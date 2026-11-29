@@ -9,6 +9,11 @@ from igctools.accounts import supplier_currency as routing
 
 
 class TestSupplierCurrency(unittest.TestCase):
+	def setUp(self):
+		permissions = patch.object(routing, "can_select_account", return_value=True)
+		self.allowed = permissions.start()
+		self.addCleanup(permissions.stop)
+
 	def invoice(self, **fields):
 		invoice = frappe._dict(
 			doctype="Purchase Invoice",

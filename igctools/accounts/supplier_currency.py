@@ -65,6 +65,11 @@ def check_account(account, company, currency):
 		)
 
 
+def can_select_account(account):
+	permission = "select" if frappe.only_has_select_perm("Account") else "read"
+	return frappe.has_permission("Account", permission, doc=account)
+
+
 def transaction_account(doc):
 	if not doc.get("currency"):
 		return
@@ -101,6 +106,10 @@ def transaction_account(doc):
 def apply_invoice_account(doc, method=None, *args):
 	payable = transaction_account(doc)
 	if payable:
+		if not can_select_account(payable[0]):
+			frappe.throw(
+				_("User don't have permissions to select/read this account."), frappe.PermissionError
+			)
 		doc.credit_to, doc.party_account_currency = payable
 
 
@@ -114,7 +123,11 @@ def invoice_accounts(supplier: str, company: str):
 		or frappe.has_permission("Purchase Invoice", "write")
 	):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	return configured_accounts(supplier, company)
+	return {
+		currency: account
+		for currency, account in configured_accounts(supplier, company).items()
+		if can_select_account(account)
+	}
 
 
 def validate_settings(doc, method=None):
