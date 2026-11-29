@@ -100,7 +100,15 @@ def test_mismatched_source_cannot_keep_any_new_runtime_hook(stale, runtime, monk
 def test_unknown_source_omits_all_three_overrides_and_preserves_other_hooks():
 	with patch.object(compatibility, "source_status", return_value={"compatible": False}):
 		hooks = runpy.run_path(str(ROOT / "igctools/hooks.py"))
-	assert hooks["override_doctype_class"] == {"Job Card": "igctools.overrides.job_card.JobCard"}
+	assert hooks["override_doctype_class"] == {
+		"Job Card": "igctools.overrides.job_card.JobCard",
+		"Supplier": "igctools.accounts.controllers.CurrencySupplier",
+		"Supplier Quotation": "igctools.accounts.controllers.CurrencySupplierQuotation",
+		"Purchase Order": "igctools.accounts.controllers.CurrencyPurchaseOrder",
+		"Purchase Receipt": "igctools.accounts.controllers.CurrencyPurchaseReceipt",
+		"Purchase Invoice": "igctools.accounts.controllers.CurrencyPurchaseInvoice",
+		"GL Entry": "igctools.accounts.controllers.CurrencyGLEntry",
+	}
 	assert hooks["override_whitelisted_methods"] == {}
 	assert hooks["permission_query_conditions"] == {}
 	assert (
